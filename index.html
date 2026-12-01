@@ -36,6 +36,8 @@
       <button id="sidebar-toggle" title="Menu">☰</button>
       <h1 id="page-title">Dashboard</h1>
       <span class="header__date" id="header-date"></span>
+      <button class="btn btn--ghost btn--sm" id="btn-restore">Nạp backup</button>
+      <input type="file" id="restore-file" accept=".json,application/json" hidden>
       <button class="btn btn--ghost btn--sm" id="btn-backup" title="Sao lưu dữ liệu">💾 Backup</button>
     </header>
     <p id="kiotviet-result" role="status" style="padding:0 16px" hidden></p>
@@ -62,7 +64,7 @@
 <script src="modules/expenses/expenses.js?v=3"></script>
 <script src="modules/finance/finance.js?v=1"></script>
 <!-- Router — sau khi modules đã load -->
-<script src="assets/js/kiotviet-import.js?v=3"></script>
+<script>const KiotVietOpening = { async load() {} };</script>
 <script src="assets/js/app.js?v=5"></script>
 
 <script>
@@ -87,5 +89,37 @@
   });
 </script>
 
+<script>
+(() => {
+  const input = document.getElementById('restore-file');
+  document.getElementById('btn-restore').onclick = () => input.click();
+  input.onchange = async () => {
+    const file = input.files[0];
+    if (!file) return;
+    try {
+      const backup = JSON.parse(await file.text());
+      const current = JSON.parse(DB.exportAll());
+      const stores = Object.keys(current).filter(key => key !== '_exportedAt');
+      if (!backup || !stores.some(key => Array.isArray(backup[key]))) throw new Error('Tệp backup không hợp lệ.');
+      const merged = {};
+      for (const key of stores) {
+        const rows = backup[key] ?? [];
+        if (!Array.isArray(rows) || rows.some(row => !row || !/^[a-zA-Z0-9_-]+$/.test(row.id || '') || /[<>]/.test(JSON.stringify(row)))) {
+          throw new Error('Tệp backup có bản ghi không hợp lệ.');
+        }
+        const existing = new Map(current[key].map(row => [row.id, row]));
+        for (const row of rows) if (!existing.has(row.id)) existing.set(row.id, row);
+        merged[key] = [...existing.values()];
+      }
+      DB.importAll(JSON.stringify(merged));
+      location.reload();
+    } catch (error) {
+      Utils.toast(error.message, 'error');
+    } finally {
+      input.value = '';
+    }
+  };
+})();
+</script>
 </body>
 </html>
