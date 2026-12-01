@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KhanhAn Fruit — Quản lý bán hàng</title>
+  <link rel="icon" href="logo.png" type="image/png" />
+  <link rel="stylesheet" href="assets/css/style.css?v=5" />
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ── Sidebar ───────────────────────────────────────── -->
+  <aside id="sidebar">
+    <div class="sidebar__brand">
+      <img src="logo.png" alt="KhanhAn Fruit" />
+      <div class="sidebar__brand-name">
+        <strong>KhanhAn</strong>
+        <span>Fruit</span>
+      </div>
+    </div>
+
+    <ul id="sidebar-nav"></ul>
+
+    <div class="sidebar__footer">
+      <p class="sidebar__version">v1.0.0 — Offline</p>
+    </div>
+  </aside>
+
+  <!-- ── Main area ─────────────────────────────────────── -->
+  <div class="main-area">
+
+    <!-- Header -->
+    <header id="header">
+      <button id="sidebar-toggle" title="Menu">☰</button>
+      <h1 id="page-title">Dashboard</h1>
+      <span class="header__date" id="header-date"></span>
+      <button class="btn btn--ghost btn--sm" id="btn-backup" title="Sao lưu dữ liệu">💾 Backup</button>
+    </header>
+    <p id="kiotviet-result" role="status" style="padding:0 16px" hidden></p>
+
+    <!-- Content -->
+    <main id="main-content">
+      <div class="loading"><div class="loading__spinner"></div></div>
+    </main>
+
+  </div>
+</div>
+
+<!-- ── Scripts ────────────────────────────────────────────── -->
+<script src="assets/js/db.js?v=6"></script>
+<script src="assets/js/utils.js?v=3"></script>
+<!-- Modules — load upfront để không cần fetch() khi dùng file:// -->
+<script src="modules/dashboard/dashboard.js?v=3"></script>
+<script src="modules/customers/customers.js?v=3"></script>
+<script src="modules/products/products.js?v=3"></script>
+<script src="modules/sales/sales.js?v=6"></script>
+<script src="modules/inventory/inventory.js?v=3"></script>
+<script src="modules/purchases/purchases.js?v=3"></script>
+<script src="modules/payables/payables.js?v=3"></script>
+<script src="modules/expenses/expenses.js?v=3"></script>
+<script src="modules/finance/finance.js?v=1"></script>
+<!-- Router — sau khi modules đã load -->
+<script src="assets/js/kiotviet-import.js?v=3"></script>
+<script src="assets/js/app.js?v=5"></script>
+
+<script>
+  // Hiển thị ngày hôm nay trên header
+  (function () {
+    const days = ['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'];
+    const now = new Date();
+    const d = String(now.getDate()).padStart(2,'0');
+    const m = String(now.getMonth()+1).padStart(2,'0');
+    const y = now.getFullYear();
+    document.getElementById('header-date').textContent =
+      `${days[now.getDay()]}, ${d}/${m}/${y}`;
+  })();
+
+  // Backup button
+  document.getElementById('btn-backup').addEventListener('click', function () {
+    const json = DB.exportAll();
+    const now = new Date();
+    const name = `khanhan_backup_${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}.json`;
+    Utils.downloadText(json, name);
+    Utils.toast('Đã xuất backup thành công!');
+  });
+</script>
+
+</body>
+</html>

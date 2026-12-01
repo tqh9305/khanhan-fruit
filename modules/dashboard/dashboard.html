@@ -1,0 +1,39 @@
+<div class="page-header">
+  <h1>📊 Tổng quan hôm nay</h1>
+  <span id="dash-period" style="color:var(--text-muted);font-size:13px;"></span>
+</div>
+
+<!-- Stat cards -->
+<div class="stat-grid" id="stat-grid"></div>
+
+<!-- 2-col grid -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;" id="dash-grid-2">
+
+  <!-- Khách nợ nhiều nhất -->
+  <div class="card">
+    <div class="card__header">
+      <span class="card__title">⚠️ Khách còn nợ</span>
+      <a href="#/sales" class="btn btn--ghost btn--sm">Xem tất cả</a>
+    </div>
+    <div class="card__body" id="dash-top-debtors" style="padding:0;"></div>
+  </div>
+
+  <!-- Hàng sắp hết -->
+  <div class="card">
+    <div class="card__header">
+      <span class="card__title">📦 Hàng sắp hết tồn kho</span>
+      <a href="#/inventory" class="btn btn--ghost btn--sm">Xem kho</a>
+    </div>
+    <div class="card__body" id="dash-low-stock" style="padding:0;"></div>
+  </div>
+
+</div>
+
+<!-- Phiếu bán gần nhất -->
+<div class="card" style="margin-bottom:24px;">
+  <div class="card__header">
+    <span class="card__title">🧾 Phiếu bán gần nhất</span>
+    <a href="#/sales" class="btn btn--accent btn--sm">+ Tạo phiếu bán</a>
+  </div>
+  <div class="card__body" style="padding:0;" id="dash-recent-sales"></div>
+</div>
